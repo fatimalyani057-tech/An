@@ -5,14 +5,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#07131f">
 <title>ساحة الأبطال</title>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&display=swap" rel="stylesheet">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none}
 :root{--bg:#07131f;--panel:#0f2435;--line:#24465e;--volt:#c8ff2e;--ice:#eef7ff;--mute:#8fabc0}
 html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;position:fixed;background:#000;color:var(--ice);font-family:Cairo,Tahoma,sans-serif}
+html,body,button,img,svg,a{cursor:default}
+img,svg{-webkit-user-drag:none;pointer-events:none}
 #app{position:absolute;left:50%;top:50%;overflow:hidden;background:radial-gradient(ellipse at 50% -20%,#2a5a7c,var(--bg) 65%)}
 canvas#game{position:absolute;inset:0;width:100%;height:100%}
-button{font:700 .8rem Cairo,Tahoma,sans-serif;color:var(--ice);background:var(--panel);border:1px solid var(--line);cursor:pointer}
+button{font:700 .8rem Cairo,Tahoma,sans-serif;color:var(--ice);background:var(--panel);border:1px solid var(--line);cursor:default}
 button:focus-visible{outline:2px solid var(--volt)}
 [hidden]{display:none!important}
 #menu{position:absolute;inset:0;display:flex;flex-direction:column;gap:.6rem;padding:.7rem 1.2rem}
@@ -584,10 +589,16 @@ function renderOptions() {
 }
 $('#gear').onclick = () => $('nav [data-tab=settings]').click();
 $$('[data-go]').forEach(b => b.onclick = () => $(`nav [data-tab=${b.dataset.go}]`).click());
-$$('nav button').forEach(b => b.onclick = () => {
+let tabHistory=['home'];
+function openTab(name,record=true) {
+  const button=$(`nav [data-tab="${name}"]`);
+  if(!button) return;
   $$('nav button,.tab').forEach(e => e.classList.remove('on'));
-  b.classList.add('on'); $('#'+b.dataset.tab).classList.add('on');
-});
+  button.classList.add('on'); $('#'+name).classList.add('on');
+  if(record && tabHistory[tabHistory.length-1]!==name) tabHistory.push(name);
+  if(window.history?.replaceState) history.replaceState({tab:name},'',location.pathname+'#'+name);
+}
+$$('nav button').forEach(b => b.onclick = () => openTab(b.dataset.tab));
 
 /* ---------- عصا التحكم الديناميكية ---------- */
 const input = {x:0,y:0,held:{},power:0};
@@ -787,6 +798,35 @@ $('#play').onclick = () => {
 $('#back').onclick = showMenu;
 $('#mute').onclick = () => { config.muted = !config.muted; save(); renderOptions(); };
 document.addEventListener('contextmenu', e => e.preventDefault());
+function handleGameBack() {
+  const intro = $('#intro');
+  if (intro && !intro.hidden && !intro.classList.contains('leave')) {
+    intro.querySelector('#intro-enter')?.click();
+    return true;
+  }
+  const overlay = $('#pz') || $('#ed');
+  if (overlay) {
+    overlay.remove();
+    if (window.Engine?.paused) window.Engine.paused = false;
+    return true;
+  }
+  if (!$('#hud').hidden) {
+    showMenu();
+    openTab('home');
+    tabHistory=['home'];
+    return true;
+  }
+  const active = $$('nav button.on')[0]?.dataset.tab || 'home';
+  if (active !== 'home') {
+    tabHistory = tabHistory.filter((name,i) => i !== tabHistory.length-1);
+    openTab(tabHistory[tabHistory.length-1] || 'home', false);
+    tabHistory = tabHistory.length ? tabHistory : ['home'];
+    return true;
+  }
+  return false;
+}
+addEventListener('android:back', () => handleGameBack());
+addEventListener('popstate', () => handleGameBack());
 document.addEventListener('touchmove', e => { if (!e.target.closest?.('#pz,#end')) e.preventDefault(); }, {passive:false});
 addEventListener('resize', () => { reset(); layout(); });
 

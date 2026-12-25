@@ -22,9 +22,26 @@ jobs:
           cp ./*.html www/index.html
           npm init -y
           npm install @capacitor/core@8 @capacitor/android@8
+          npm install @capacitor/app@8
           npm install -D @capacitor/cli@8
           npx cap init "Champions Arena" com.layali.stadium --web-dir=www
           npx cap add android
+          mkdir -p android/app/src/main/java/com/layali/stadium
+          cat > android/app/src/main/java/com/layali/stadium/MainActivity.java <<'EOF'
+          package com.layali.stadium;
+
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onBackPressed() {
+                  getBridge().evaluateJavascript(
+                      "window.dispatchEvent(new CustomEvent('android:back'))",
+                      null
+                  );
+              }
+          }
+          EOF
 
       - name: Camera permission and landscape
         run: |
