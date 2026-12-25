@@ -35,7 +35,7 @@ jobs:
           public class MainActivity extends BridgeActivity {
               @Override
               public void onBackPressed() {
-                  getBridge().evaluateJavascript(
+                  getBridge().getWebView().evaluateJavascript(
                       "window.dispatchEvent(new CustomEvent('android:back'))",
                       null
                   );
