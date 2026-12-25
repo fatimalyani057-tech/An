@@ -489,6 +489,7 @@ function slots(roles) { // [يسار%, أعلى%] لكل لاعب حسب صور�
     const y = k===0?578:k===1?(x<420||x>920?508:523):k===2?377:232;
     return [x/13.44, y/7.56]; });
 }
+window.slots = slots;
 function renderSquad() {
   const t = TEAMS[config.home], list = squad(config.home, config.formation, lineup()), box = $('#pitch');
   box.style.setProperty('--kit',t.kit); box.style.setProperty('--num',t.num);
@@ -2047,7 +2048,7 @@ function lineupScreen(w) { // بطاقات تأتي مقلوبة من جهتها
   rows.forEach((row,ri) => { row.sort((a,b) => side*(a.homeZ-b.homeZ));
     row.forEach((p,i) => { const x = 50+(i-(row.length-1)/2)*Math.min(25,80/Math.max(1,row.length-1)), y = [75,51,27,3][ri];
       const sx = x<42?-18:x>58?118:x, sy = x<42||x>58 ? y : (ri<2?125:-30);
-      const at = slots(list.map(q => q.stats.role))[list.indexOf(p)]; const face = p.stats.photo||p.stats.card ? `<img src="${p.stats.photo||p.stats.card}" alt="${p.stats.name}">` : `<div class="lg"><b>${p.stats.ovr}</b>${p.stats.role}<br>${p.stats.name}</div>`;
+      const at = window.slots(list.map(q => q.stats.role))[list.indexOf(p)]; const face = p.stats.photo||p.stats.card ? `<img src="${p.stats.photo||p.stats.card}" alt="${p.stats.name}">` : `<div class="lg"><b>${p.stats.ovr}</b>${p.stats.role}<br>${p.stats.name}</div>`;
       html += `<div class="lc" style="left:${at[0]}%;top:${at[1]}%;--sl:${sx}%;--st:${sy}%;animation-delay:${.3+n*.25}s"><div class="li" style="animation-delay:${.3+n*.25}s"><div class="lf">${face}</div><div class="lk">★</div></div></div>`; n++; });
   });
   const t = E.teams[w], ovr = Math.round(list.reduce((a,p) => a+p.stats.ovr,0)/11);
