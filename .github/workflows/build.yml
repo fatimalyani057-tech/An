@@ -23,7 +23,7 @@ jobs:
           npm init -y
           npm install @capacitor/core@8 @capacitor/android@8
           npm install -D @capacitor/cli@8
-          npx cap init "Layali" com.layali.stadium --web-dir=www
+          npx cap init "Champions Arena" com.layali.stadium --web-dir=www
           npx cap add android
 
       - name: Camera permission and landscape
@@ -31,7 +31,36 @@ jobs:
           M=android/app/src/main/AndroidManifest.xml
           sed -i 's#</manifest>#<uses-permission android:name="android.permission.CAMERA"/>\n<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>\n</manifest>#' $M
           sed -i 's#<activity#<activity android:screenOrientation="sensorLandscape"#' $M
-          sed -i 's#<string name="app_name">.*</string>#<string name="app_name">ليالي الملاعب</string>#; s#<string name="title_activity_main">.*</string>#<string name="title_activity_main">ليالي الملاعب</string>#' android/app/src/main/res/values/strings.xml
+          sed -i 's#<string name="app_name">.*</string>#<string name="app_name">ساحة الأبطال</string>#; s#<string name="title_activity_main">.*</string>#<string name="title_activity_main">ساحة الأبطال</string>#' android/app/src/main/res/values/strings.xml
+
+      - name: Create app icon and branded launch screen
+        run: |
+          RES=android/app/src/main/res
+          mkdir -p "$RES/drawable"
+          cat > "$RES/drawable/ic_launcher.xml" <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp" android:height="108dp"
+              android:viewportWidth="108" android:viewportHeight="108">
+              <path android:fillColor="#07131F" android:pathData="M18,0h72a18,18 0,0 1,18 18v72a18,18 0,0 1,-18 18h-72a18,18 0,0 1,-18 -18v-72a18,18 0,0 1,18 -18z"/>
+              <path android:fillColor="#00000000" android:strokeColor="#C8FF2E" android:strokeWidth="3" android:pathData="M30,20h48v68h-48z M54,20v68 M30,54h48 M30,38h12v32h-12z M66,38h12v32h-12z"/>
+              <path android:fillColor="#F4F8FB" android:pathData="M54,42a12,12 0,1 0,0 24a12,12 0,1 0,0 -24z"/>
+              <path android:fillColor="#07131F" android:pathData="M54,47l6,4l-2,7h-8l-2,-7z"/>
+          </vector>
+          EOF
+          cat > "$RES/values/brand.xml" <<'EOF'
+          <resources>
+              <color name="brand_splash">#07131F</color>
+          </resources>
+          EOF
+          cat > "$RES/drawable/brand_launch.xml" <<'EOF'
+          <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+              <item android:drawable="@color/brand_splash"/>
+          </layer-list>
+          EOF
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's#android:icon="@mipmap/ic_launcher"#android:icon="@drawable/ic_launcher"#; s#android:roundIcon="@mipmap/ic_launcher_round"#android:roundIcon="@drawable/ic_launcher"#' "$M"
+          STYLES="$RES/values/styles.xml"
+          sed -i 's#<item name="android:background">@drawable/splash</item>#<item name="android:background">@drawable/brand_launch</item>\n        <item name="windowSplashScreenBackground">@color/brand_splash</item>\n        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher</item>\n        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>#' "$STYLES"
 
       - name: Build APK
         run: |
@@ -41,5 +70,5 @@ jobs:
 
       - uses: actions/upload-artifact@v6
         with:
-          name: layali-apk
+          name: champions-arena-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
